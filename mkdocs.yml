@@ -59,7 +59,7 @@ plugins:
   - git-authors:
       show_email_address: false
       exclude:
-        - reference/api/*
+        - reference/*
   - include-markdown
   - gen-files:
       scripts:
