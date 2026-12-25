@@ -10,6 +10,16 @@ jobs:
   test:
 
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+        - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping: 1})'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     strategy:
       matrix:
         python-version: ["3.12", "3.13"]
