@@ -9,6 +9,7 @@ from pybpmn_server.common.configuration import Settings
 from pybpmn_server.engine.engine import Engine
 
 
+@pytest.mark.xfail(reason="Unfinished: it ends in placeholder assertions")
 @pytest.mark.asyncio
 async def test_simple_execution(settings: Settings, fixtures_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     """Test that a simple start-token-end workflow executes correctly."""
@@ -24,6 +25,7 @@ async def test_simple_execution(settings: Settings, fixtures_path: Path, caplog:
     1 / 0
 
 
+@pytest.mark.xfail(reason="Unfinished: it ends in placeholder assertions, and parallel-gateway.bpmn is missing")
 @pytest.mark.asyncio
 async def test_parallel_gateway_execution(
     settings: Settings, fixtures_path: Path, caplog: pytest.LogCaptureFixture
