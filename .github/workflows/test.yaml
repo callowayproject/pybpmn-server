@@ -2,28 +2,38 @@ name: Test
 
 on:
   pull_request:
-    paths:
-      - 'pybpmn_server/*'
-      - 'tests/*'
+
+permissions:
+  contents: read
 
 jobs:
   test:
 
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+        - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping: 1})'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     strategy:
       matrix:
         python-version: ["3.12", "3.13"]
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@v10.4.2
       with:
         enable-cache: true
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -32,3 +42,14 @@ jobs:
 
     - name: Run Tests
       run: uv run pytest
+
+  tests-passed:
+    # The required check. Every repo uses this name, so do not change it.
+    name: Tests passed
+    needs: test
+    # Always run: a skipped job would satisfy the required check.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check the result of every test job
+      run: test "${{ needs.test.result }}" = "success"
